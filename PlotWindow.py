@@ -12,7 +12,7 @@ import random
 import numpy as np
 
 class PlotWindow(QMainWindow):
-    def __init__(self, parent = None, roll_len = None, maxval = None, title="Signal Review"):
+    def __init__(self, parent = None, roll_len = None, maxval = None, nb_channels=1, title="Signal Review"):
         super().__init__()
         self.setParent(parent)
         
@@ -28,10 +28,21 @@ class PlotWindow(QMainWindow):
         self.plots = []
 
         self.plotCanvas.append(pg.PlotWidget(parent = self, name = 'Plot1'))
-        self.plots.append(self.plotCanvas[-1].plot())
-        self.plots[-1].setPen((100,100,230))
-        self.plotCanvas[-1].setYRange(0, maxval)
-        self.plotCanvas[-1].showGrid(x = True, y = True, alpha = 0.3)
+
+        colours = [
+            (100, 100, 230),
+            (230, 100, 100),
+            (100, 230, 100),
+            (230, 230, 100),
+            (230, 100, 230),
+            (100, 230, 230),
+        ]
+        assert nb_channels < len(colours)
+        for i in range(nb_channels):
+            self.plots.append(self.plotCanvas[-1].plot())
+            self.plots[-1].setPen(colours[i])
+            self.plotCanvas[-1].setYRange(0, maxval)
+            self.plotCanvas[-1].showGrid(x = True, y = True, alpha = 0.3)
 
         mainLayout = QVBoxLayout()
         mainLayout.addWidget(self.plotCanvas[-1])
@@ -57,7 +68,8 @@ class PlotWindow(QMainWindow):
         
     def replot(self, firstChannel):
         if not self.data is None and self.isVisible():
-            self.plots[0].setData(self.data[:,firstChannel + 0])
+            for i in range(len(self.plots)):
+                self.plots[i].setData(self.data[:,firstChannel + i])
         
 #data = np.array([random.random() for i in range(2048*5*33)]).reshape(2048*5,33)
 #dataAud = np.array([random.random() for i in range(16000*5*2)]).reshape(16000*5,2)

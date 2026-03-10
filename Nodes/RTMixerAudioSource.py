@@ -125,12 +125,12 @@ class RTMixerAudioSource(Node.Node):
         """
         if self.stop_process.value == True:
             self.stop_process.value = False
-            self.audio_process = multiprocessing.Process(target = self.audio_runner)
-            self.audio_process.start()
-            self.audio_process = None # weakref pickle fix for new python versions
             self.processing_process = multiprocessing.Process(target = self.processing_runner)
             self.processing_process.start()
             self.processing_process = None # weakref pickle fix for new python versions
+            self.audio_process = multiprocessing.Process(target = self.audio_runner)
+            self.audio_process.start()
+            self.audio_process = None # weakref pickle fix for new python versions
         super(RTMixerAudioSource, self).start_processing(recurse)
         
     def stop_processing(self, recurse = True):
